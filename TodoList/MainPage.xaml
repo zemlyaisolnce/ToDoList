@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:core="clr-namespace:TodoList_Core;assembly=TodoList_Core"
+             x:Class="TodoList.MainPage"
+             x:DataType="core:MainViewModel"
+             Title="Список задач">
+
+    <Grid RowDefinitions="Auto, *" Padding="10" RowSpacing="10">
+
+        <Grid ColumnDefinitions="*, Auto, Auto" ColumnSpacing="5">
+            <Entry Grid.Column="0"
+                   Placeholder="Заголовок задачи"
+                   Text="{Binding NewTitle}"
+                   ReturnCommand="{Binding AddCommand}" />
+            <Entry Grid.Column="1"
+                   Placeholder="Категория"
+                   Text="{Binding NewCategory}"
+                   WidthRequest="100" />
+            <Button Grid.Column="2"
+                    Text="+"
+                    FontSize="20"
+                    Command="{Binding AddCommand}" />
+        </Grid>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Tasks}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="core:TodoTask">
+                    <Grid ColumnDefinitions="Auto, 8, *, Auto, Auto"
+                          Padding="5" ColumnSpacing="5">
+
+                        <CheckBox Grid.Column="0"
+                                  IsChecked="{Binding IsDone}"
+                                  CheckedChanged="CheckBox_Changed" />
+
+                        <BoxView Grid.Column="1"
+                                 WidthRequest="8"
+                                 Color="{Binding Color}" />
+
+                        <VerticalStackLayout Grid.Column="2">
+                            <Label Text="{Binding Title}" FontSize="16">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsDone}" Value="True">
+                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                        <Setter Property="TextColor" Value="Gray" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                            <Label Text="{Binding Category}" FontSize="12" TextColor="Gray" />
+
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Subtasks}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="core:Subtask">
+                                        <Label Text="{Binding Title, StringFormat='• {0}'}" FontSize="12" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+
+                        <Button Grid.Column="3"
+                                Text="+под"
+                                FontSize="11"
+                                Clicked="Subtask_Clicked" />
+
+                        <Button Grid.Column="4"
+                                Text="🗑"
+                                Clicked="Delete_Clicked" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
